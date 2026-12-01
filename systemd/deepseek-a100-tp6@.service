@@ -1,0 +1,20 @@
+[Unit]
+Description=DeepSeek A100 TP6 container %i
+Requires=docker.service
+Wants=nvidia-fabricmanager.service
+After=docker.service nvidia-fabricmanager.service
+StartLimitIntervalSec=180
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/docker start %i
+ExecStop=/usr/bin/docker stop --time 45 %i
+TimeoutStartSec=90
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

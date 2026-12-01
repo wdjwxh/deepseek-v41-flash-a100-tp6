@@ -1,0 +1,20 @@
+DeepSeek V4.1 Flash A100 TP6 deployment recipe
+
+The Dockerfile extends wtdcode/vllm-backport, licensed under Apache-2.0.
+The pinned amd64 base is lazymio/vllm-backport and reports source revision
+e90d24f49. The patch scripts modify the corresponding vLLM source files
+inside the image and preserve their upstream headers.
+https://github.com/wtdcode/vllm-backport
+
+The virtual attention grouping follows the TP6 design from
+Christopher Owen's Apache-2.0 spark-ds41f. The loader here is adapted for
+NVLink, the Ampere backport and the official checkpoint.
+https://github.com/christopherowen/spark-ds41f/tree/main/experiments/2026-10-29-tp6-switch
+
+The cooperative prefill/decode scheduling was informed by the separate
+knapcio DGX Spark recipe. It uses the vLLM scheduler with a local policy.
+https://github.com/knapcio/DeepSeek-V4.1-Flash-4x-DGX-Spark-TP4
+
+DeepSeek-V4.1-Flash-1017 checkpoint and tokenizer are fetched separately
+from DeepSeek under the model repository's license.
+https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017

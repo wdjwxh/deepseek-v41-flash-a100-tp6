@@ -1,0 +1,6 @@
+__pycache__/
+.env
+cache/
+*.log
+*.safetensors
+*.tar

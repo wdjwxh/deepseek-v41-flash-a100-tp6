@@ -1,0 +1,7 @@
+{
+  "batch": 4096,
+  "active": 16,
+  "long_chunk": 2048,
+  "short_yield": 0,
+  "decode_stride": 3
+}

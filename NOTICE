@@ -1,4 +1,4 @@
-DeepSeek V4.1 Flash A100 TP6 deployment recipe
+DeepSeek V4.1 Flash A100 TP6 and TP8 deployment recipes
 
 The Dockerfile extends wtdcode/vllm-backport, licensed under Apache-2.0.
 The pinned amd64 base is lazymio/vllm-backport and reports source revision

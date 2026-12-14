@@ -60,7 +60,7 @@ class ControlFile:
                 if not low <= value <= high:
                     raise ValueError(f"{key} must be in [{low}, {high}]")
             self.value = Controls(**data)
-            logger.info("TP6 scheduler controls applied: %s", self.value)
+            logger.info("Scheduler controls applied: %s", self.value)
         except (OSError, ValueError) as exc:
-            logger.warning_once("TP6 scheduler controls unavailable: %s", exc)
+            logger.warning_once("Scheduler controls unavailable: %s", exc)
         return self.value

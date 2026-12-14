@@ -1,4 +1,4 @@
-"""Exercise the real TP sink loader and FP8 checkpoint padding on six ranks."""
+"""Check native TP8 slices and the TP6 virtual layout against the pinned loader."""
 
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -6,6 +6,7 @@ from unittest.mock import patch
 import torch
 from vllm.model_executor.model_loader import weight_utils
 from vllm.models.deepseek_v41.site_virtual_heads import (
+    install_virtual_heads,
     pad_checkpoint_tensor,
     pad_engram_projection,
 )
@@ -13,6 +14,18 @@ from vllm.models.deepseek_v41.site_virtual_heads import (
 
 def main():
     sink = torch.arange(64, dtype=torch.float32)
+    # The official TP8 configuration must bypass all virtual loader hooks.
+    install_virtual_heads(SimpleNamespace(), SimpleNamespace(), 8)
+    for rank in range(8):
+        local = torch.empty(64)
+        with (
+            patch.object(weight_utils, "get_tensor_model_parallel_world_size", return_value=8),
+            patch.object(weight_utils, "get_tensor_model_parallel_rank", return_value=rank),
+        ):
+            weight_utils.load_attention_sink(local, sink)
+        torch.testing.assert_close(local[:8], sink.chunk(8)[rank], rtol=0, atol=0)
+        assert torch.isneginf(local[8:]).all()
+
     padded_sink = pad_checkpoint_tensor(sink, 0, 8, None)
     for rank in range(6):
         local = torch.full((64,), float("nan"))
@@ -58,7 +71,7 @@ def main():
         assert padded.shape[0] == 25728 // block
         assert torch.equal(padded[:original.shape[0]], original)
         assert padded[original.shape[0]:].eq(code).all()
-    print("Six TP sink slices, FP8/UE8M0, virtual groups and Engram projection passed")
+    print("TP8 and TP6 sink slices, FP8/UE8M0, virtual groups and Engram projection passed")
 
 
 if __name__ == "__main__":

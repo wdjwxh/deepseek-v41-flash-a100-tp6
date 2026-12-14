@@ -1,4 +1,4 @@
-"""Install the TP6 changes in the pinned SM80 image."""
+"""Install shared Engram registration and the conditional TP6 layout."""
 
 from importlib.util import find_spec
 from pathlib import Path
